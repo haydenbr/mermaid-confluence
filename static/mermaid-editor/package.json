@@ -1,13 +1,18 @@
 {
   "name": "mermaid-editor",
-  "version": "0.1.88-next.6",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "@atlaskit/css-reset": "6.16.0",
-    "@forge/bridge": "7.5.1-next.6",
+    "@forge/bridge": "7.5.1",
     "mermaid": "12.4.1",
     "react": "18.3.1",
     "react-dom": "18.3.1"
+  },
+  "overrides": {
+    "ajv": "8.20.0",
+    "fast-uri": "3.1.9",
+    "prosemirror-view": "1.45.0"
   },
   "devDependencies": {
     "@types/react": "18.3.33",

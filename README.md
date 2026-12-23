@@ -1,10 +1,18 @@
-# Mermaid Charts for Confluence (Forge App)
+# Open Mermaid for Confluence
 
-A Confluence Cloud Forge macro for authoring and rendering [Mermaid](https://mermaid.js.org/) diagrams directly inside Confluence pages. All diagram rendering runs 100% client-side in the browser with Mermaid's `strict` security mode and zero external egress.
+A free, open-source Confluence Cloud Forge macro for authoring and rendering [Mermaid](https://mermaid.js.org/) diagrams directly inside Confluence pages. All diagram rendering runs 100% client-side in the browser with Mermaid's `strict` security mode, zero API scopes, and zero external egress (**Runs on Atlassian** eligible).
 
 It's almost 2027. Every other wiki app or authoring tool has native support for mermaid charts. Confluence does not. Existing plugins require payment, signin, or other hurdles. Mermaid chart authoring in Confluence should be easy, open, and free. In the post-LLM age, we can have the tools that we want.
 
 This plugin was shamelessly LLM-generated. The actual job that it does is not that complex. Mermaid itself does all of the heavy-lifting. This plugin just glues the mermaid package to the Forge interface.
+
+## Documentation & Policies
+
+- [User Guide](docs/USER_GUIDE.md)
+- [Privacy Policy](PRIVACY.md)
+- [End User License Agreement (EULA)](EULA.md)
+- [Support & Issue Tracker](https://github.com/haydenbr/mermaid-confluence/issues)
+- [Atlassian Marketplace Submission Kit](docs/MARKETPLACE_SUBMISSION.md)
 
 ## Features
 
