@@ -1,0 +1,22 @@
+modules:
+  macro:
+    - key: mermaid-confluence-hello-world
+      resource: main
+      title: Mermaid Chart
+      description: Render Mermaid diagrams in Confluence
+      config:
+        resource: main
+        viewportSize: max
+resources:
+  - key: main
+    path: static/mermaid-editor/build
+permissions:
+  content:
+    styles:
+      - 'unsafe-inline'
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/b62c40f1-6b07-4a70-ac1e-a226694b274c
