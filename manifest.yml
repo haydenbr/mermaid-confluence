@@ -1,9 +1,10 @@
 modules:
   macro:
-    - key: mermaid-confluence-hello-world
+    - key: mermaid-chart
       resource: main
-      title: Mermaid Chart
-      description: Render Mermaid diagrams in Confluence
+      title: Mermaid Diagram
+      description: Author and render Mermaid diagrams directly in Confluence
+      icon: resource:main;icon.svg
       config:
         resource: main
         viewportSize: max

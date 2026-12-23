@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144" role="img" aria-label="Open Mermaid for Confluence icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="55%" stop-color="#0E7490" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="nodeAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EEAD4" />
+      <stop offset="100%" stop-color="#93C5FD" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded chiclet background -->
+  <rect x="6" y="6" width="132" height="132" rx="30" fill="url(#bg)" />
+  <rect x="6" y="6" width="132" height="132" rx="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" />
+
+  <!-- Flow connectors -->
+  <path d="M46 49 L46 95" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="7" stroke-linecap="round" />
+  <path d="M98 49 L98 95" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="7" stroke-linecap="round" />
+  <path d="M46 49 L72 78 L98 49" fill="none" stroke="url(#nodeAccent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Diagram nodes forming a stylized M-graph -->
+  <rect x="31" y="32" width="30" height="24" rx="7" fill="#FFFFFF" />
+  <rect x="83" y="32" width="30" height="24" rx="7" fill="#FFFFFF" />
+  <polygon points="72,62 88,78 72,94 56,78" fill="#5EEAD4" stroke="#0F172A" stroke-opacity="0.12" stroke-width="2" />
+  <rect x="31" y="88" width="30" height="24" rx="7" fill="#FFFFFF" />
+  <rect x="83" y="88" width="30" height="24" rx="7" fill="#FFFFFF" />
+</svg>
