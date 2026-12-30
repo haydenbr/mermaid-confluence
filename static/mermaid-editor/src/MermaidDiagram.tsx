@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
-import { DiagramSize, MermaidTheme } from './types';
+import { DiagramSize, isMermaidTheme, MermaidTheme } from './types';
 
 // Counter used to generate unique DOM IDs for every mermaid.render() call.
 // Mermaid requires a unique element ID each time it renders an SVG.
@@ -39,8 +39,11 @@ function MermaidDiagram({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isRendering, setIsRendering] = useState<boolean>(false);
 
+  const safeCode = typeof code === 'string' ? code : '';
+  const safeTheme: MermaidTheme = isMermaidTheme(theme) ? theme : 'default';
+
   useEffect(() => {
-    const trimmedCode = (code || '').trim();
+    const trimmedCode = safeCode.trim();
 
     // If there is no diagram code yet, clear any previous SVG or error state.
     if (!trimmedCode) {
@@ -66,7 +69,7 @@ function MermaidDiagram({
       startOnLoad: false,
       securityLevel: 'strict',
       suppressErrorRendering: true,
-      theme: theme || 'default',
+      theme: safeTheme,
     });
 
     renderCounter += 1;
@@ -103,7 +106,7 @@ function MermaidDiagram({
     return () => {
       cancelled = true;
     };
-  }, [code, theme, onNaturalSize]);
+  }, [safeCode, safeTheme, onNaturalSize]);
 
   // Measure the SVG's natural viewBox dimensions after it is inserted into the DOM
   // so parent components (like the editor preview) can calculate Fit/100% zoom accurately.
@@ -143,7 +146,7 @@ function MermaidDiagram({
     }
   }, [svgMarkup, onNaturalSize]);
 
-  if (!(code || '').trim()) {
+  if (!safeCode.trim()) {
     return <div className="mermaid-empty">{emptyMessage}</div>;
   }
 

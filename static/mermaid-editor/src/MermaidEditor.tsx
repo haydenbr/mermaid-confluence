@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ErrorBoundary from './ErrorBoundary';
 import MermaidDiagram from './MermaidDiagram';
-import { DiagramSize, MacroConfig, MermaidTheme } from './types';
+import {
+  DiagramSize,
+  isMermaidTheme,
+  MacroConfig,
+  MermaidTheme,
+} from './types';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 3;
@@ -103,13 +109,19 @@ function MermaidEditor({
   onSave,
   onCancel,
 }: MermaidEditorProps): React.ReactElement {
-  const [code, setCode] = useState<string>(initialCode || TEMPLATES.flowchart);
-  const [theme, setTheme] = useState<MermaidTheme>(initialTheme || 'default');
+  const resolvedInitialCode =
+    typeof initialCode === 'string' && initialCode
+      ? initialCode
+      : TEMPLATES.flowchart;
+  const resolvedInitialTheme: MermaidTheme = isMermaidTheme(initialTheme)
+    ? initialTheme
+    : 'default';
+
+  const [code, setCode] = useState<string>(resolvedInitialCode);
+  const [theme, setTheme] = useState<MermaidTheme>(resolvedInitialTheme);
   // Debounced copy of `code` so the right preview updates smoothly without
   // re-parsing on every single keystroke.
-  const [previewCode, setPreviewCode] = useState<string>(
-    initialCode || TEMPLATES.flowchart
-  );
+  const [previewCode, setPreviewCode] = useState<string>(resolvedInitialCode);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -482,7 +494,11 @@ function MermaidEditor({
                   id="mermaid-theme-select"
                   className="control-select"
                   value={theme}
-                  onChange={(e) => setTheme(e.target.value as MermaidTheme)}
+                  onChange={(e) => {
+                    if (isMermaidTheme(e.target.value)) {
+                      setTheme(e.target.value);
+                    }
+                  }}
                 >
                   {THEMES.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -521,13 +537,15 @@ function MermaidEditor({
               }`}
               onMouseDown={handleCanvasMouseDown}
             >
-              <MermaidDiagram
-                code={previewCode}
-                theme={theme}
-                zoom={effectiveZoom}
-                onNaturalSize={handleNaturalSize}
-                emptyMessage="Enter Mermaid syntax on the left to preview your chart."
-              />
+              <ErrorBoundary resetKey={`${previewCode}:${theme}`}>
+                <MermaidDiagram
+                  code={previewCode}
+                  theme={theme}
+                  zoom={effectiveZoom}
+                  onNaturalSize={handleNaturalSize}
+                  emptyMessage="Enter Mermaid syntax on the left to preview your chart."
+                />
+              </ErrorBoundary>
             </div>
 
             {/* Floating zoom & fit controls for navigating large diagrams */}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MermaidDiagram from './MermaidDiagram';
 import MermaidEditor from './MermaidEditor';
-import { ForgeMacroContext, MacroConfig, MermaidTheme } from './types';
+import { ForgeMacroContext, MacroConfig, parseMacroConfig } from './types';
 import './App.css';
 
 type BridgeView = typeof import('@forge/bridge')['view'];
@@ -110,14 +110,21 @@ function App(): React.ReactElement {
     );
   }
 
-  const extension = (context && context.extension) || {};
-  const macroConfig = extension.config || {};
-  const savedCode = macroConfig.code || '';
-  const savedTheme: MermaidTheme = macroConfig.theme || 'default';
-  const isConfiguring = Boolean(
-    extension.macro && extension.macro.isConfiguring
+  const extension =
+    context &&
+    typeof context.extension === 'object' &&
+    context.extension !== null
+      ? context.extension
+      : {};
+  const { code: savedCode, theme: savedTheme } = parseMacroConfig(
+    extension.config
   );
-  const isEditingPage = Boolean(extension.isEditing);
+  const isConfiguring = Boolean(
+    extension.macro &&
+      typeof extension.macro === 'object' &&
+      extension.macro.isConfiguring === true
+  );
+  const isEditingPage = extension.isEditing === true;
 
   // EDIT MODE (Macro configuration modal):
   // Show left Mermaid code panel + right live chart preview panel.
@@ -126,17 +133,15 @@ function App(): React.ReactElement {
       <MermaidEditor
         initialCode={savedCode}
         initialTheme={savedTheme}
-        onSave={async ({ code, theme }) => {
-          // Persist the diagram code and theme directly into Confluence's macro
-          // configuration. Forge saves this on the page and closes the modal.
+        onSave={async (nextConfig) => {
+          // Persist the validated diagram code and theme directly into Confluence's
+          // macro configuration. Forge saves this on the page and closes the modal.
           if (!bridgeViewRef.current) {
             throw new Error('Confluence Forge bridge is unavailable.');
           }
+          const validatedConfig = parseMacroConfig(nextConfig);
           await bridgeViewRef.current.submit({
-            config: {
-              code,
-              theme,
-            },
+            config: validatedConfig,
           });
         }}
         onCancel={() => {
