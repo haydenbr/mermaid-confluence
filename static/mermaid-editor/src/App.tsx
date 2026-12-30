@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MermaidDiagram from './MermaidDiagram';
 import MermaidEditor from './MermaidEditor';
-import { ForgeMacroContext, MacroConfig, parseMacroConfig } from './types';
+import {
+  ForgeMacroContext,
+  ForgeMacroContextSchema,
+  MacroConfig,
+  MacroConfigSchema,
+} from './types';
 import './App.css';
 
 type BridgeView = typeof import('@forge/bridge')['view'];
@@ -47,7 +52,7 @@ function App(): React.ReactElement {
         if (!mounted) {
           return;
         }
-        setContext(ctx as ForgeMacroContext);
+        setContext(ForgeMacroContextSchema.parse(ctx));
         setIsLoading(false);
       })
       .catch(() => {
@@ -98,7 +103,7 @@ function App(): React.ReactElement {
             initialCode={localConfig.code}
             initialTheme={localConfig.theme}
             onSave={async (nextConfig) => {
-              setLocalConfig(nextConfig);
+              setLocalConfig(MacroConfigSchema.parse(nextConfig));
               setLocalMode('view');
             }}
             onCancel={() => setLocalMode('view')}
@@ -132,21 +137,9 @@ function App(): React.ReactElement {
     );
   }
 
-  const extension =
-    context &&
-    typeof context.extension === 'object' &&
-    context.extension !== null
-      ? context.extension
-      : {};
-  const { code: savedCode, theme: savedTheme } = parseMacroConfig(
-    extension.config
-  );
-  const isConfiguring = Boolean(
-    extension.macro &&
-      typeof extension.macro === 'object' &&
-      extension.macro.isConfiguring === true
-  );
-  const isEditingPage = extension.isEditing === true;
+  const { config, isEditing: isEditingPage, macro } = context.extension;
+  const { code: savedCode, theme: savedTheme } = config;
+  const isConfiguring = macro.isConfiguring;
 
   // EDIT MODE (Macro configuration modal):
   // Show left Mermaid code panel + right live chart preview panel.
@@ -162,7 +155,7 @@ function App(): React.ReactElement {
             throw new Error('Confluence Forge bridge is unavailable.');
           }
 
-          const validatedConfig = parseMacroConfig(nextConfig);
+          const validatedConfig = MacroConfigSchema.parse(nextConfig);
           await bridgeViewRef.current.submit({
             config: validatedConfig,
           });

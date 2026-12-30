@@ -7,7 +7,8 @@
     "@forge/bridge": "7.5.1",
     "mermaid": "12.4.1",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "zod": "4.6.7"
   },
   "overrides": {
     "@isaacs/nonrecursive-glob-match": "1.1.11",

@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
-import { DiagramSize, isMermaidTheme, MermaidTheme } from './types';
+import {
+  DiagramCodeSchema,
+  DiagramSize,
+  DiagramSizeSchema,
+  MermaidTheme,
+  MermaidThemeSchema,
+} from './types';
 
 // Counter used to generate unique DOM IDs for every mermaid.render() call.
 // Mermaid requires a unique element ID each time it renders an SVG.
@@ -40,10 +46,30 @@ function MermaidDiagram({
   const [isRendering, setIsRendering] = useState<boolean>(false);
 
   const safeCode = typeof code === 'string' ? code : '';
-  const safeTheme: MermaidTheme = isMermaidTheme(theme) ? theme : 'default';
+  const safeTheme: MermaidTheme = MermaidThemeSchema.catch('default').parse(
+    theme
+  );
 
   useEffect(() => {
-    const trimmedCode = safeCode.trim();
+    // Reject inputs exceeding `MAX_DIAGRAM_CODE_LENGTH` via Zod before calling
+    // `.trim()` or `mermaid.render()` (which runs frontmatter/directive parsing
+    // prior to Mermaid's internal `maxTextSize` check).
+    const codeValidation = DiagramCodeSchema.safeParse(safeCode);
+    if (!codeValidation.success) {
+      setSvgMarkup('');
+      setNaturalSize(null);
+      setErrorMessage(
+        codeValidation.error.issues[0]?.message ??
+          'Invalid Mermaid diagram input.'
+      );
+      setIsRendering(false);
+      if (onNaturalSize) {
+        onNaturalSize(null);
+      }
+      return;
+    }
+
+    const trimmedCode = codeValidation.data.trim();
 
     // If there is no diagram code yet, clear any previous SVG or error state.
     if (!trimmedCode) {
@@ -137,16 +163,17 @@ function MermaidDiagram({
       height = rect.height;
     }
 
-    if (width > 0 && height > 0) {
-      const measured: DiagramSize = { width, height };
-      setNaturalSize(measured);
+    const parsedSize = DiagramSizeSchema.safeParse({ width, height });
+    if (parsedSize.success) {
+      setNaturalSize(parsedSize.data);
       if (onNaturalSize) {
-        onNaturalSize(measured);
+        onNaturalSize(parsedSize.data);
       }
     }
   }, [svgMarkup, onNaturalSize]);
 
-  if (!safeCode.trim()) {
+  const renderCodeValidation = DiagramCodeSchema.safeParse(safeCode);
+  if (renderCodeValidation.success && !renderCodeValidation.data.trim()) {
     return <div className="mermaid-empty">{emptyMessage}</div>;
   }
 

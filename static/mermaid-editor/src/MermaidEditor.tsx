@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { z } from 'zod';
 import ErrorBoundary from './ErrorBoundary';
 import MermaidDiagram from './MermaidDiagram';
 import {
+  DiagramCodeSchema,
   DiagramSize,
-  isMermaidTheme,
   MacroConfig,
+  MacroConfigSchema,
+  MAX_DIAGRAM_CODE_LENGTH,
   MermaidTheme,
+  MermaidThemeSchema,
 } from './types';
 
 const MIN_ZOOM = 0.1;
@@ -14,13 +18,17 @@ const ZOOM_STEP = 0.25;
 // Sensitivity factor for smooth continuous trackpad pinch / wheel zooming.
 const WHEEL_ZOOM_SENSITIVITY = 0.008;
 
-type TemplateKey =
-  | 'flowchart'
-  | 'sequence'
-  | 'classDiagram'
-  | 'stateDiagram'
-  | 'erDiagram'
-  | 'gantt';
+const TEMPLATE_KEYS = [
+  'flowchart',
+  'sequence',
+  'classDiagram',
+  'stateDiagram',
+  'erDiagram',
+  'gantt',
+] as const;
+
+const TemplateKeySchema = z.enum(TEMPLATE_KEYS);
+type TemplateKey = z.infer<typeof TemplateKeySchema>;
 
 // Starter Mermaid diagrams so users can quickly scaffold common chart types.
 const TEMPLATES: Record<TemplateKey, string> = {
@@ -109,13 +117,14 @@ function MermaidEditor({
   onSave,
   onCancel,
 }: MermaidEditorProps): React.ReactElement {
-  const resolvedInitialCode =
-    typeof initialCode === 'string' && initialCode
-      ? initialCode
-      : TEMPLATES.flowchart;
-  const resolvedInitialTheme: MermaidTheme = isMermaidTheme(initialTheme)
-    ? initialTheme
-    : 'default';
+  const resolvedInitialCode = z
+    .string()
+    .min(1)
+    .catch(TEMPLATES.flowchart)
+    .parse(initialCode);
+  const resolvedInitialTheme = MermaidThemeSchema.catch('default').parse(
+    initialTheme
+  );
 
   const [code, setCode] = useState<string>(resolvedInitialCode);
   const [theme, setTheme] = useState<MermaidTheme>(resolvedInitialTheme);
@@ -396,10 +405,19 @@ function MermaidEditor({
   }
 
   async function handleSave() {
+    const validation = MacroConfigSchema.safeParse({ code, theme });
+    if (!validation.success) {
+      setSaveError(
+        validation.error.issues[0]?.message ??
+          'Invalid Mermaid diagram configuration.'
+      );
+      return;
+    }
+
     setIsSaving(true);
     setSaveError(null);
     try {
-      await onSave({ code, theme });
+      await onSave(validation.data);
     } catch (err: unknown) {
       setSaveError(
         err instanceof Error && err.message
@@ -411,10 +429,12 @@ function MermaidEditor({
   }
 
   function handleTemplateChange(event: React.ChangeEvent<HTMLSelectElement>) {
-    const selectedKey = event.target.value as TemplateKey | '';
-    if (selectedKey && TEMPLATES[selectedKey]) {
-      setCode(TEMPLATES[selectedKey]);
-      setPreviewCode(TEMPLATES[selectedKey]);
+    const parsedKey = TemplateKeySchema.safeParse(event.target.value);
+    if (parsedKey.success) {
+      const template = TEMPLATES[parsedKey.data];
+      setCode(template);
+      setPreviewCode(template);
+      setSaveError(null);
     }
     // Reset dropdown back to placeholder so the user can pick another template anytime.
     event.target.value = '';
@@ -431,6 +451,9 @@ function MermaidEditor({
       const start = target.selectionStart;
       const end = target.selectionEnd;
       const updated = `${code.substring(0, start)}  ${code.substring(end)}`;
+      if (!DiagramCodeSchema.safeParse(updated).success) {
+        return;
+      }
       setCode(updated);
 
       // Restore cursor position right after the inserted spaces.
@@ -459,6 +482,7 @@ function MermaidEditor({
           <textarea
             className="code-textarea"
             value={code}
+            maxLength={MAX_DIAGRAM_CODE_LENGTH}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={handleKeyDown}
             spellCheck={false}
@@ -495,8 +519,11 @@ function MermaidEditor({
                   className="control-select"
                   value={theme}
                   onChange={(e) => {
-                    if (isMermaidTheme(e.target.value)) {
-                      setTheme(e.target.value);
+                    const parsedTheme = MermaidThemeSchema.safeParse(
+                      e.target.value
+                    );
+                    if (parsedTheme.success) {
+                      setTheme(parsedTheme.data);
                     }
                   }}
                 >
