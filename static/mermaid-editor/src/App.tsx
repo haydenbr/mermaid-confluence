@@ -161,15 +161,23 @@ function App(): React.ReactElement {
           if (!bridgeViewRef.current) {
             throw new Error('Confluence Forge bridge is unavailable.');
           }
+
           const validatedConfig = parseMacroConfig(nextConfig);
           await bridgeViewRef.current.submit({
             config: validatedConfig,
           });
         }}
         onCancel={() => {
-          if (bridgeViewRef.current) {
-            bridgeViewRef.current.close();
+          if (!bridgeViewRef.current) {
+            return
           }
+
+          void bridgeViewRef.current.close().catch((err: unknown) => {
+            console.warn(
+              'Failed to close Confluence macro modal:',
+              err instanceof Error ? err.message : 'Unknown error'
+            );
+          });
         }}
       />
     );
