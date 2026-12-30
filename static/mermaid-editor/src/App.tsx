@@ -23,6 +23,7 @@ function App(): React.ReactElement {
   const bridgeViewRef = useRef<BridgeView | null>(null);
   const [context, setContext] = useState<ForgeMacroContext | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [bridgeError, setBridgeError] = useState<boolean>(false);
 
   // Local-preview fallback state (only used when running `npm start` outside Confluence).
   const [isLocalDev, setIsLocalDev] = useState<boolean>(false);
@@ -50,12 +51,16 @@ function App(): React.ReactElement {
         setIsLoading(false);
       })
       .catch(() => {
-        // When opened directly in a browser outside Confluence (e.g. `npm start`),
-        // fall back to local preview mode so both Edit and View layouts can be tested.
         if (!mounted) {
           return;
         }
-        setIsLocalDev(true);
+        if (import.meta.env.DEV) {
+          // When opened directly in a browser during local development (`npm start`),
+          // fall back to local preview mode so both Edit and View layouts can be tested.
+          setIsLocalDev(true);
+        } else {
+          setBridgeError(true);
+        }
         setIsLoading(false);
       });
 
@@ -69,7 +74,8 @@ function App(): React.ReactElement {
   }
 
   // Local browser preview mode for testing both Edit and View layouts outside Confluence.
-  if (isLocalDev) {
+  // Gated by `import.meta.env.DEV` so Vite strips this harness from production bundles.
+  if (import.meta.env.DEV && isLocalDev) {
     return (
       <div className="local-dev-wrapper">
         <div className="local-dev-bar">
@@ -106,6 +112,22 @@ function App(): React.ReactElement {
             />
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (bridgeError || !context) {
+    return (
+      <div className="view-mode-container">
+        <div className="mermaid-error" role="alert">
+          <div className="mermaid-error-title">
+            Unable to connect to Confluence
+          </div>
+          <pre className="mermaid-error-details">
+            Failed to initialize the Confluence Forge bridge. Refresh the page
+            to try again.
+          </pre>
+        </div>
       </div>
     );
   }
