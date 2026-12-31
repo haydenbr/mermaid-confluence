@@ -2,8 +2,13 @@
   "name": "open-mermaid-for-confluence",
   "version": "1.0.0",
   "license": "MIT",
-  "private": true,
+  "scripts": {
+    "build": "npm --prefix static/mermaid-editor run typecheck && npm --prefix static/mermaid-editor run build",
+    "lint": "forge lint",
+    "deploy:dev": "npm run build && forge lint && forge deploy --non-interactive -e development"
+  },
   "devDependencies": {
+    "@forge/cli": "16.2.0",
     "eslint": "8.56.0",
     "eslint-plugin-react-hooks": "4.6.0"
   }

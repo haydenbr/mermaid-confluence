@@ -1,7 +1,6 @@
 {
   "name": "mermaid-editor",
   "version": "1.0.0",
-  "private": true,
   "dependencies": {
     "@atlaskit/css-reset": "6.16.0",
     "@forge/bridge": "7.5.1",
