@@ -2,11 +2,11 @@ name: Semgrep
 
 on:
   push:
-    branches: ['main']
+    branches: ["main"]
   pull_request:
-    branches: ['main']
+    branches: ["main"]
   schedule:
-    - cron: '30 6 * * 1'
+    - cron: "30 6 * * 1"
   workflow_dispatch:
 
 concurrency:

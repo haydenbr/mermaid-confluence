@@ -30,7 +30,7 @@
   - State Diagram
   - Entity Relationship (ER) Diagram
   - Gantt Chart
-  *(All diagram types supported by Mermaid 12.x work directly in the code editor—including pie charts, git graphs, mind maps, timelines, C4 diagrams, architecture diagrams, quadrant charts, and more.)*
+    _(All diagram types supported by Mermaid 12.x work directly in the code editor—including pie charts, git graphs, mind maps, timelines, C4 diagrams, architecture diagrams, quadrant charts, and more.)_
 - **Smooth Zoom & Pan**:
   - Use the floating bottom-right toolbar (`−`, `100%`, `+`, `Fit`) to inspect large diagrams.
   - Pinch-to-zoom on a trackpad (or `Ctrl` / `Cmd` + mouse wheel) zooms smoothly anchored under your cursor.

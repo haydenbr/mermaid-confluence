@@ -14,10 +14,8 @@ resources:
 permissions:
   content:
     styles:
-      - 'unsafe-inline'
+      - "unsafe-inline"
 app:
   runtime:
     name: nodejs24.x
-    memoryMB: 256
-    architecture: arm64
   id: ari:cloud:ecosystem::app/7a485ecf-6b4b-4f2d-a256-96e26f842c61

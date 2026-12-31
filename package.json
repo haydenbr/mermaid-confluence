@@ -1,10 +1,23 @@
 {
-  "name": "open-mermaid-for-confluence",
-  "version": "1.0.0",
-  "license": "MIT",
-  "private": true,
-  "devDependencies": {
-    "eslint": "8.56.0",
-    "eslint-plugin-react-hooks": "4.6.0"
-  }
+	"name": "open-mermaid-for-confluence",
+	"version": "1.0.0",
+	"license": "MIT",
+	"scripts": {
+		"build": "npm --prefix static/mermaid-editor run typecheck && npm --prefix static/mermaid-editor run build",
+		"check": "biome ci --error-on-warnings",
+		"check:fix": "biome check --write",
+		"typecheck": "tsc --noEmit",
+		"check:manifest": "node scripts/check-manifest.mts",
+		"forge:lint": "forge lint",
+		"deploy:dev": "npm run build && forge lint && forge deploy --non-interactive -e development",
+		"deploy:prod": "npm run build && forge lint && forge deploy --non-interactive -e production"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.12",
+		"@forge/cli": "16.2.0",
+		"@types/node": "24.19.5",
+		"typescript": "6.0.3",
+		"yaml": "2.9.1",
+		"zod": "4.6.7"
+	}
 }

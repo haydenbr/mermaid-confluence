@@ -1,15 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
-import MermaidDiagram from './MermaidDiagram';
-import MermaidEditor from './MermaidEditor';
+import React, { useEffect, useRef, useState } from "react";
+import MermaidDiagram from "./MermaidDiagram";
+import MermaidEditor from "./MermaidEditor";
 import {
-  ForgeMacroContext,
-  ForgeMacroContextSchema,
-  MacroConfig,
-  MacroConfigSchema,
-} from './types';
-import './App.css';
+	type ForgeMacroContext,
+	ForgeMacroContextSchema,
+	type MacroConfig,
+	MacroConfigSchema,
+} from "./types";
+import "./App.css";
 
-type BridgeView = typeof import('@forge/bridge')['view'];
+type BridgeView = typeof import("@forge/bridge")["view"];
 
 /**
  * Root component for the Confluence Mermaid Chart macro.
@@ -25,172 +25,172 @@ type BridgeView = typeof import('@forge/bridge')['view'];
  *    Mermaid SVG chart output with no editor chrome.
  */
 function App(): React.ReactElement {
-  const bridgeViewRef = useRef<BridgeView | null>(null);
-  const [context, setContext] = useState<ForgeMacroContext | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [bridgeError, setBridgeError] = useState<boolean>(false);
+	const bridgeViewRef = useRef<BridgeView | null>(null);
+	const [context, setContext] = useState<ForgeMacroContext | null>(null);
+	const [isLoading, setIsLoading] = useState<boolean>(true);
+	const [bridgeError, setBridgeError] = useState<boolean>(false);
 
-  // Local-preview fallback state (only used when running `npm start` outside Confluence).
-  const [isLocalDev, setIsLocalDev] = useState<boolean>(false);
-  const [localMode, setLocalMode] = useState<'edit' | 'view'>('edit');
-  const [localConfig, setLocalConfig] = useState<MacroConfig>({
-    code: '',
-    theme: 'default',
-  });
+	// Local-preview fallback state (only used when running `npm start` outside Confluence).
+	const [isLocalDev, setIsLocalDev] = useState<boolean>(false);
+	const [localMode, setLocalMode] = useState<"edit" | "view">("edit");
+	const [localConfig, setLocalConfig] = useState<MacroConfig>({
+		code: "",
+		theme: "default",
+	});
 
-  useEffect(() => {
-    let mounted = true;
+	useEffect(() => {
+		let mounted = true;
 
-    // Dynamically import `@forge/bridge` because it throws immediately at module
-    // evaluation time if the page is opened outside a Forge/Confluence iframe.
-    import('@forge/bridge')
-      .then(({ view }) => {
-        bridgeViewRef.current = view;
-        return view.getContext();
-      })
-      .then((ctx) => {
-        if (!mounted) {
-          return;
-        }
-        setContext(ForgeMacroContextSchema.parse(ctx));
-        setIsLoading(false);
-      })
-      .catch(() => {
-        if (!mounted) {
-          return;
-        }
-        if (import.meta.env.DEV) {
-          // When opened directly in a browser during local development (`npm start`),
-          // fall back to local preview mode so both Edit and View layouts can be tested.
-          setIsLocalDev(true);
-        } else {
-          setBridgeError(true);
-        }
-        setIsLoading(false);
-      });
+		// Dynamically import `@forge/bridge` because it throws immediately at module
+		// evaluation time if the page is opened outside a Forge/Confluence iframe.
+		import("@forge/bridge")
+			.then(({ view }) => {
+				bridgeViewRef.current = view;
+				return view.getContext();
+			})
+			.then((ctx) => {
+				if (!mounted) {
+					return;
+				}
+				setContext(ForgeMacroContextSchema.parse(ctx));
+				setIsLoading(false);
+			})
+			.catch(() => {
+				if (!mounted) {
+					return;
+				}
+				if (import.meta.env.DEV) {
+					// When opened directly in a browser during local development (`npm start`),
+					// fall back to local preview mode so both Edit and View layouts can be tested.
+					setIsLocalDev(true);
+				} else {
+					setBridgeError(true);
+				}
+				setIsLoading(false);
+			});
 
-    return () => {
-      mounted = false;
-    };
-  }, []);
+		return () => {
+			mounted = false;
+		};
+	}, []);
 
-  if (isLoading) {
-    return <div className="mermaid-status">Loading Mermaid chart...</div>;
-  }
+	if (isLoading) {
+		return <div className="mermaid-status">Loading Mermaid chart...</div>;
+	}
 
-  // Local browser preview mode for testing both Edit and View layouts outside Confluence.
-  // Gated by `import.meta.env.DEV` so Vite strips this harness from production bundles.
-  if (import.meta.env.DEV && isLocalDev) {
-    return (
-      <div className="local-dev-wrapper">
-        <div className="local-dev-bar">
-          <span>
-            <strong>Local Preview Mode</strong> (outside Confluence)
-          </span>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              setLocalMode((prev) => (prev === 'edit' ? 'view' : 'edit'))
-            }
-          >
-            Switch to {localMode === 'edit' ? 'View Mode' : 'Edit Mode'}
-          </button>
-        </div>
+	// Local browser preview mode for testing both Edit and View layouts outside Confluence.
+	// Gated by `import.meta.env.DEV` so Vite strips this harness from production bundles.
+	if (import.meta.env.DEV && isLocalDev) {
+		return (
+			<div className="local-dev-wrapper">
+				<div className="local-dev-bar">
+					<span>
+						<strong>Local Preview Mode</strong> (outside Confluence)
+					</span>
+					<button
+						type="button"
+						className="btn btn-secondary"
+						onClick={() =>
+							setLocalMode((prev) => (prev === "edit" ? "view" : "edit"))
+						}
+					>
+						Switch to {localMode === "edit" ? "View Mode" : "Edit Mode"}
+					</button>
+				</div>
 
-        {localMode === 'edit' ? (
-          <MermaidEditor
-            initialCode={localConfig.code}
-            initialTheme={localConfig.theme}
-            onSave={async (nextConfig) => {
-              setLocalConfig(MacroConfigSchema.parse(nextConfig));
-              setLocalMode('view');
-            }}
-            onCancel={() => setLocalMode('view')}
-          />
-        ) : (
-          <div className="view-mode-container">
-            <MermaidDiagram
-              code={localConfig.code}
-              theme={localConfig.theme}
-              emptyMessage="No Mermaid diagram configured yet."
-            />
-          </div>
-        )}
-      </div>
-    );
-  }
+				{localMode === "edit" ? (
+					<MermaidEditor
+						initialCode={localConfig.code}
+						initialTheme={localConfig.theme}
+						onSave={async (nextConfig) => {
+							setLocalConfig(MacroConfigSchema.parse(nextConfig));
+							setLocalMode("view");
+						}}
+						onCancel={() => setLocalMode("view")}
+					/>
+				) : (
+					<div className="view-mode-container">
+						<MermaidDiagram
+							code={localConfig.code}
+							theme={localConfig.theme}
+							emptyMessage="No Mermaid diagram configured yet."
+						/>
+					</div>
+				)}
+			</div>
+		);
+	}
 
-  if (bridgeError || !context) {
-    return (
-      <div className="view-mode-container">
-        <div className="mermaid-error" role="alert">
-          <div className="mermaid-error-title">
-            Unable to connect to Confluence
-          </div>
-          <pre className="mermaid-error-details">
-            Failed to initialize the Confluence Forge bridge. Refresh the page
-            to try again.
-          </pre>
-        </div>
-      </div>
-    );
-  }
+	if (bridgeError || !context) {
+		return (
+			<div className="view-mode-container">
+				<div className="mermaid-error" role="alert">
+					<div className="mermaid-error-title">
+						Unable to connect to Confluence
+					</div>
+					<pre className="mermaid-error-details">
+						Failed to initialize the Confluence Forge bridge. Refresh the page
+						to try again.
+					</pre>
+				</div>
+			</div>
+		);
+	}
 
-  const { config, isEditing: isEditingPage, macro } = context.extension;
-  const { code: savedCode, theme: savedTheme } = config;
-  const isConfiguring = macro.isConfiguring;
+	const { config, isEditing: isEditingPage, macro } = context.extension;
+	const { code: savedCode, theme: savedTheme } = config;
+	const isConfiguring = macro.isConfiguring;
 
-  // EDIT MODE (Macro configuration modal):
-  // Show left Mermaid code panel + right live chart preview panel.
-  if (isConfiguring) {
-    return (
-      <MermaidEditor
-        initialCode={savedCode}
-        initialTheme={savedTheme}
-        onSave={async (nextConfig) => {
-          // Persist the validated diagram code and theme directly into Confluence's
-          // macro configuration. Forge saves this on the page and closes the modal.
-          if (!bridgeViewRef.current) {
-            throw new Error('Confluence Forge bridge is unavailable.');
-          }
+	// EDIT MODE (Macro configuration modal):
+	// Show left Mermaid code panel + right live chart preview panel.
+	if (isConfiguring) {
+		return (
+			<MermaidEditor
+				initialCode={savedCode}
+				initialTheme={savedTheme}
+				onSave={async (nextConfig) => {
+					// Persist the validated diagram code and theme directly into Confluence's
+					// macro configuration. Forge saves this on the page and closes the modal.
+					if (!bridgeViewRef.current) {
+						throw new Error("Confluence Forge bridge is unavailable.");
+					}
 
-          const validatedConfig = MacroConfigSchema.parse(nextConfig);
-          await bridgeViewRef.current.submit({
-            config: validatedConfig,
-          });
-        }}
-        onCancel={() => {
-          if (!bridgeViewRef.current) {
-            return
-          }
+					const validatedConfig = MacroConfigSchema.parse(nextConfig);
+					await bridgeViewRef.current.submit({
+						config: validatedConfig,
+					});
+				}}
+				onCancel={() => {
+					if (!bridgeViewRef.current) {
+						return;
+					}
 
-          void bridgeViewRef.current.close().catch((err: unknown) => {
-            console.warn(
-              'Failed to close Confluence macro modal:',
-              err instanceof Error ? err.message : 'Unknown error'
-            );
-          });
-        }}
-      />
-    );
-  }
+					void bridgeViewRef.current.close().catch((err: unknown) => {
+						console.warn(
+							"Failed to close Confluence macro modal:",
+							err instanceof Error ? err.message : "Unknown error",
+						);
+					});
+				}}
+			/>
+		);
+	}
 
-  // VIEW MODE (Confluence published page or editor canvas):
-  // Simply show the rendered Mermaid chart output.
-  return (
-    <div className="view-mode-container">
-      <MermaidDiagram
-        code={savedCode}
-        theme={savedTheme}
-        emptyMessage={
-          isEditingPage
-            ? 'No Mermaid chart yet. Click the Edit button on this macro to add Mermaid code.'
-            : 'No Mermaid diagram configured.'
-        }
-      />
-    </div>
-  );
+	// VIEW MODE (Confluence published page or editor canvas):
+	// Simply show the rendered Mermaid chart output.
+	return (
+		<div className="view-mode-container">
+			<MermaidDiagram
+				code={savedCode}
+				theme={savedTheme}
+				emptyMessage={
+					isEditingPage
+						? "No Mermaid chart yet. Click the Edit button on this macro to add Mermaid code."
+						: "No Mermaid diagram configured."
+				}
+			/>
+		</div>
+	);
 }
 
 export default App;
