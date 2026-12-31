@@ -1,20 +1,20 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import ErrorBoundary from './ErrorBoundary';
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import ErrorBoundary from "./ErrorBoundary";
 
-import '@atlaskit/css-reset';
+import "@atlaskit/css-reset";
 
-const rootElement = document.getElementById('root');
+const rootElement = document.getElementById("root");
 
 if (!rootElement) {
-  throw new Error('Root element not found.');
+	throw new Error("Root element not found.");
 }
 
 createRoot(rootElement).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>
+	<React.StrictMode>
+		<ErrorBoundary>
+			<App />
+		</ErrorBoundary>
+	</React.StrictMode>,
 );

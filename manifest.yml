@@ -14,7 +14,7 @@ resources:
 permissions:
   content:
     styles:
-      - 'unsafe-inline'
+      - "unsafe-inline"
 app:
   runtime:
     name: nodejs24.x

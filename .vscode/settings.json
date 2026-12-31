@@ -1,4 +1,4 @@
 {
-  "js/ts.tsdk.path": "./static/mermaid-editor/node_modules/typescript/lib",
-  "js/ts.tsdk.promptToUseWorkspaceVersion": true
+	"js/ts.tsdk.path": "./static/mermaid-editor/node_modules/typescript/lib",
+	"js/ts.tsdk.promptToUseWorkspaceVersion": true
 }

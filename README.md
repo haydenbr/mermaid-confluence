@@ -35,34 +35,41 @@ editor's installed TypeScript version.
 The frontend uses Vite and requires Node.js 20.19.x or 22.12 and later.
 
 1. Install frontend dependencies:
+
    ```bash
    cd static/mermaid-editor && npm install
    ```
 
 2. Typecheck and build the frontend bundle:
+
    ```bash
    cd static/mermaid-editor && npm run typecheck && npm run build
    ```
 
 3. Lint the Forge app from the repository root:
+
    ```bash
    forge lint
    ```
 
 4. Deploy to your development environment:
+
    ```bash
    forge deploy --non-interactive -e development
    ```
 
 5. Install (or upgrade if already installed, since `permissions.content.styles` was added) on your Confluence site:
+
    ```bash
    forge install --non-interactive --site <your-site>.atlassian.net --product confluence --environment development
    ```
-   *(Add `--upgrade` if the app is already installed on your site.)*
+
+   _(Add `--upgrade` if the app is already installed on your site.)_
 
 ## Local UI preview
 
 You can preview both Edit Mode and View Mode locally in a browser outside Confluence:
+
 ```bash
 cd static/mermaid-editor && npm start
 ```
@@ -70,4 +77,3 @@ cd static/mermaid-editor && npm start
 ## License
 
 [MIT](LICENSE)
-
