@@ -19,9 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: static/mermaid-editor
 
     steps:
       - name: Checkout code
@@ -35,13 +32,27 @@ jobs:
           node-version-file: '.nvmrc'
           check-latest: true
           cache: 'npm'
-          cache-dependency-path: static/mermaid-editor/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            static/mermaid-editor/package-lock.json
 
-      - name: Install dependencies
+      - name: Install root dependencies
         run: npm ci
 
-      - name: Typecheck
+      - name: Install frontend dependencies
+        run: npm --prefix static/mermaid-editor ci
+
+      - name: Typecheck scripts
         run: npm run typecheck
 
+      - name: Typecheck frontend
+        run: npm --prefix static/mermaid-editor run typecheck
+
       - name: Build
-        run: npm run build
+        run: npm --prefix static/mermaid-editor run build
+
+      - name: Verify manifest invariants
+        run: npm run check:manifest
+
+      - name: Audit frontend production dependencies
+        run: npm --prefix static/mermaid-editor audit --omit=dev
