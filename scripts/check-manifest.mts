@@ -29,12 +29,15 @@ const nonEmptyString = z.string().trim().min(1);
  */
 const BaseManifestSchema = z.strictObject({
 	app: z.strictObject({
-		id: z.string().regex(
-			/^ari:cloud:ecosystem::app\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-			{
-				error: "must be a valid Forge app ARI (ari:cloud:ecosystem::app/<uuid>)",
-			},
-		),
+		id: z
+			.string()
+			.regex(
+				/^ari:cloud:ecosystem::app\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+				{
+					error:
+						"must be a valid Forge app ARI (ari:cloud:ecosystem::app/<uuid>)",
+				},
+			),
 		runtime: z.strictObject({
 			name: nonEmptyString,
 		}),
