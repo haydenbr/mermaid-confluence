@@ -29,9 +29,12 @@ const nonEmptyString = z.string().trim().min(1);
  */
 const BaseManifestSchema = z.strictObject({
 	app: z.strictObject({
-		id: z.string().regex(/^ari:cloud:ecosystem::app\/[0-9a-f-]{36}$/i, {
-			error: "must be a valid Forge app ARI (ari:cloud:ecosystem::app/<uuid>)",
-		}),
+		id: z.string().regex(
+			/^ari:cloud:ecosystem::app\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+			{
+				error: "must be a valid Forge app ARI (ari:cloud:ecosystem::app/<uuid>)",
+			},
+		),
 		runtime: z.strictObject({
 			name: nonEmptyString,
 		}),
@@ -83,7 +86,11 @@ export interface ValidateManifestOptions {
 
 function isWithinDirectory(baseDir: string, targetPath: string): boolean {
 	const relative = path.relative(baseDir, targetPath);
-	return !relative.startsWith("..") && !path.isAbsolute(relative);
+	return (
+		relative !== ".." &&
+		!relative.startsWith(`..${path.sep}`) &&
+		!path.isAbsolute(relative)
+	);
 }
 
 /**
