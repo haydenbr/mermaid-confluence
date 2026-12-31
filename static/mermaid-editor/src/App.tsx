@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MermaidDiagram from './MermaidDiagram';
 import MermaidEditor from './MermaidEditor';
-import { ForgeMacroContext, MacroConfig, MermaidTheme } from './types';
+import {
+  ForgeMacroContext,
+  ForgeMacroContextSchema,
+  MacroConfig,
+  MacroConfigSchema,
+} from './types';
 import './App.css';
 
 type BridgeView = typeof import('@forge/bridge')['view'];
@@ -23,6 +28,7 @@ function App(): React.ReactElement {
   const bridgeViewRef = useRef<BridgeView | null>(null);
   const [context, setContext] = useState<ForgeMacroContext | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [bridgeError, setBridgeError] = useState<boolean>(false);
 
   // Local-preview fallback state (only used when running `npm start` outside Confluence).
   const [isLocalDev, setIsLocalDev] = useState<boolean>(false);
@@ -46,16 +52,20 @@ function App(): React.ReactElement {
         if (!mounted) {
           return;
         }
-        setContext(ctx as ForgeMacroContext);
+        setContext(ForgeMacroContextSchema.parse(ctx));
         setIsLoading(false);
       })
       .catch(() => {
-        // When opened directly in a browser outside Confluence (e.g. `npm start`),
-        // fall back to local preview mode so both Edit and View layouts can be tested.
         if (!mounted) {
           return;
         }
-        setIsLocalDev(true);
+        if (import.meta.env.DEV) {
+          // When opened directly in a browser during local development (`npm start`),
+          // fall back to local preview mode so both Edit and View layouts can be tested.
+          setIsLocalDev(true);
+        } else {
+          setBridgeError(true);
+        }
         setIsLoading(false);
       });
 
@@ -69,7 +79,8 @@ function App(): React.ReactElement {
   }
 
   // Local browser preview mode for testing both Edit and View layouts outside Confluence.
-  if (isLocalDev) {
+  // Gated by `import.meta.env.DEV` so Vite strips this harness from production bundles.
+  if (import.meta.env.DEV && isLocalDev) {
     return (
       <div className="local-dev-wrapper">
         <div className="local-dev-bar">
@@ -92,7 +103,7 @@ function App(): React.ReactElement {
             initialCode={localConfig.code}
             initialTheme={localConfig.theme}
             onSave={async (nextConfig) => {
-              setLocalConfig(nextConfig);
+              setLocalConfig(MacroConfigSchema.parse(nextConfig));
               setLocalMode('view');
             }}
             onCancel={() => setLocalMode('view')}
@@ -110,14 +121,25 @@ function App(): React.ReactElement {
     );
   }
 
-  const extension = (context && context.extension) || {};
-  const macroConfig = extension.config || {};
-  const savedCode = macroConfig.code || '';
-  const savedTheme: MermaidTheme = macroConfig.theme || 'default';
-  const isConfiguring = Boolean(
-    extension.macro && extension.macro.isConfiguring
-  );
-  const isEditingPage = Boolean(extension.isEditing);
+  if (bridgeError || !context) {
+    return (
+      <div className="view-mode-container">
+        <div className="mermaid-error" role="alert">
+          <div className="mermaid-error-title">
+            Unable to connect to Confluence
+          </div>
+          <pre className="mermaid-error-details">
+            Failed to initialize the Confluence Forge bridge. Refresh the page
+            to try again.
+          </pre>
+        </div>
+      </div>
+    );
+  }
+
+  const { config, isEditing: isEditingPage, macro } = context.extension;
+  const { code: savedCode, theme: savedTheme } = config;
+  const isConfiguring = macro.isConfiguring;
 
   // EDIT MODE (Macro configuration modal):
   // Show left Mermaid code panel + right live chart preview panel.
@@ -126,23 +148,29 @@ function App(): React.ReactElement {
       <MermaidEditor
         initialCode={savedCode}
         initialTheme={savedTheme}
-        onSave={async ({ code, theme }) => {
-          // Persist the diagram code and theme directly into Confluence's macro
-          // configuration. Forge saves this on the page and closes the modal.
+        onSave={async (nextConfig) => {
+          // Persist the validated diagram code and theme directly into Confluence's
+          // macro configuration. Forge saves this on the page and closes the modal.
           if (!bridgeViewRef.current) {
             throw new Error('Confluence Forge bridge is unavailable.');
           }
+
+          const validatedConfig = MacroConfigSchema.parse(nextConfig);
           await bridgeViewRef.current.submit({
-            config: {
-              code,
-              theme,
-            },
+            config: validatedConfig,
           });
         }}
         onCancel={() => {
-          if (bridgeViewRef.current) {
-            bridgeViewRef.current.close();
+          if (!bridgeViewRef.current) {
+            return
           }
+
+          void bridgeViewRef.current.close().catch((err: unknown) => {
+            console.warn(
+              'Failed to close Confluence macro modal:',
+              err instanceof Error ? err.message : 'Unknown error'
+            );
+          });
         }}
       />
     );
