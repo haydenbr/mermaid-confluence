@@ -8,7 +8,7 @@
 		"check:fix": "biome check --write",
 		"typecheck": "tsc --noEmit",
 		"check:manifest": "node scripts/check-manifest.mts",
-		"forge": "npx --yes @forge/cli",
+		"forge": "npx --yes @forge/cli@16.2.0",
 		"forge:lint": "npm run forge -- lint",
 		"deploy": "npm run build && npm run forge:lint && npm run forge -- deploy --non-interactive",
 		"deploy:dev": "npm run deploy -- -e development",
