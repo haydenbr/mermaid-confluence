@@ -1,0 +1,48 @@
+name: Tag Release
+
+on:
+  push:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  tag-release:
+    name: Tag Release
+    runs-on: ubuntu-latest
+    if: ${{ github.event.repository.default_branch == github.ref_name }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify commit message prefix
+        shell: bash
+        run: |
+          set -euo pipefail
+          SUBJECT=$(git log -1 --format=%s HEAD)
+          PATTERN='^(chore|patch|minor|major): [^[:space:]]'
+          if [[ ! "$SUBJECT" =~ $PATTERN ]]; then
+            echo "::error::Commit subject on main must start with 'chore:', 'patch:', 'minor:', or 'major:': ${SUBJECT}"
+            exit 1
+          fi
+
+      - name: Bump version and push tag
+        id: tag_version
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7.0.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          default_bump: false
+          custom_release_rules: "major:major,minor:minor,patch:patch"
+          parse_squash_commits: false
+          force_update: false
