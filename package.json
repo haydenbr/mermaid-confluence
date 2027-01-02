@@ -1,6 +1,6 @@
 {
 	"name": "open-mermaid-for-confluence",
-	"version": "1.0.0",
+	"version": "0.0.0",
 	"license": "MIT",
 	"scripts": {
 		"build": "npm --prefix static/mermaid-editor run typecheck && npm --prefix static/mermaid-editor run build",

@@ -27,6 +27,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Scan the PR head commit instead of GitHub's synthetic refs/pull/<n>/merge
+          # commit, which GitHub can regenerate after the scan finishes and leave the
+          # code_scanning ruleset check stuck waiting for results.
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Run Semgrep OSS scan
@@ -52,3 +56,5 @@ jobs:
         with:
           sarif_file: ${{ runner.temp }}/semgrep/semgrep.sarif
           category: semgrep
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+          sha: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
